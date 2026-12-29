@@ -1,0 +1,9 @@
+{
+  "appId": "com.suraj.oscore",
+  "appName": "Core OS",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#00000000",
+    "allowMixedContent": true
+  }
+}
