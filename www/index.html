@@ -1,1 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Core OS</title>
+<link rel="stylesheet" href="theme-skin.css">
+</head>
+<body class="mode-wallpaper">
 
+<div class="wallpaper-scrim"></div>
+<div class="toast" id="toast"></div>
+
+<div class="core-shell">
+  <!-- Top Core Pulse Strip -->
+  <header class="pulse-bar">
+    <div class="clock-block" onclick="window.CoreOS.openDrawer(true)" title="Tap to Search Apps">
+      <div class="clock-time" id="clockTime">12:00</div>
+      <div class="clock-date" id="clockDate">Core OS • Ready</div>
+    </div>
+    <div class="pulse-chips">
+      <button class="chip-btn" id="chipNet" onclick="window.CoreOS.openSystemPanel('wifi')">5G</button>
+      <button class="chip-btn" id="chipBattery" onclick="window.CoreOS.openSystemPanel('settings')">--%</button>
+      <button class="chip-btn chip-icon" id="btnTorch" onclick="window.CoreOS.toggleTorch()" title="Torch">✦</button>
+      <button class="chip-btn chip-icon" onclick="window.CoreOS.openSettingsSheet()" title="Core Settings">⚙</button>
+    </div>
+  </header>
+
+  <!-- Home Screen Stage -->
+  <main class="home-stage" id="homeStage">
+    <!-- Auto-Detected Custom Apps Suite (Phone, NEW STAR WAVES, Cinema, Vault) -->
+    <section id="suiteSection" style="display:none;">
+      <div class="sec-hdr">
+        <span class="sec-title">My Custom Apps</span>
+        <button class="sec-action" onclick="window.CoreOS.openDrawer(true)">Search</button>
+      </div>
+      <div class="suite-card">
+        <div class="suite-row" id="suiteRow"></div>
+      </div>
+    </section>
+
+    <!-- Pinned Apps Grid -->
+    <section>
+      <div class="sec-hdr">
+        <span class="sec-title">Home</span>
+        <button class="sec-action" onclick="window.CoreOS.openDrawer(false)">All Apps ›</button>
+      </div>
+      <div class="app-grid" id="homeGrid"></div>
+    </section>
+  </main>
+
+  <!-- Bottom Core Dock -->
+  <footer class="core-dock-wrap">
+    <nav class="core-dock" id="coreDock"></nav>
+  </footer>
+</div>
+
+<!-- All Apps Drawer Overlay (Swipe Up / Drag Handle Down) -->
+<div class="drawer-overlay" id="drawerOverlay">
+  <div class="handle"></div>
+  <div class="drawer-search-row">
+    <div class="search-box">
+      <span style="opacity:0.65;">⌕</span>
+      <input type="search" id="drawerSearch" placeholder="Search apps (e.g. wa, nsw, phone)..." oninput="window.CoreOS.scheduleDrawerSearch()">
+    </div>
+    <button class="btn-pill" onclick="window.CoreOS.closeDrawer()">Done</button>
+  </div>
+  <div class="sec-hdr" style="padding-top:0;">
+    <span class="sec-title" id="drawerCount">Apps</span>
+    <button class="sec-action" onclick="window.CoreOS.refreshAppsFromDevice(false)">↻ Refresh</button>
+  </div>
+  <div class="drawer-scroll" id="drawerScroll">
+    <div id="drawerList"></div>
+  </div>
+</div>
+
+<!-- App Quick Actions Sheet (Long-Press Any App) -->
+<div class="sheet-bg" id="appActionSheet" onclick="if(event.target===this) window.CoreOS.closeSheet('appActionSheet')">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div style="font-size:19px;font-weight:700;" id="actAppTitle">App</div>
+    <div style="font-size:11.5px;color:var(--muted);margin-bottom:10px;" id="actAppPkg"></div>
+    <div class="set-row" onclick="window.CoreOS.runAppAction('pin')"><div class="set-lbl" id="actPinLbl">Pin to Home</div><span>›</span></div>
+    <div class="set-row" onclick="window.CoreOS.runAppAction('dock')"><div class="set-lbl" id="actDockLbl">Add to Bottom Dock</div><span>›</span></div>
+    <div class="set-row" onclick="window.CoreOS.runAppAction('suite')"><div class="set-lbl" id="actSuiteLbl">Add to My Apps Strip</div><span>›</span></div>
+    <div class="set-row" onclick="window.CoreOS.runAppAction('info')"><div class="set-lbl">App Info &amp; Permissions</div><span>›</span></div>
+    <div class="set-row" onclick="window.CoreOS.runAppAction('hide')"><div class="set-lbl">Hide App</div><span>›</span></div>
+    <div class="set-row" onclick="window.CoreOS.runAppAction('uninstall')" style="color:var(--red);"><div class="set-lbl">Uninstall App</div><span>›</span></div>
+  </div>
+</div>
+
+<!-- Core OS Settings Sheet -->
+<div class="sheet-bg" id="settingsSheet" onclick="if(event.target===this) window.CoreOS.closeSheet('settingsSheet')">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+      <div style="font-size:20px;font-weight:700;">Core OS Settings</div>
+      <button class="btn-pill" onclick="window.CoreOS.closeSheet('settingsSheet')">Close</button>
+    </div>
+
+    <div class="set-row" onclick="window.CoreOS.requestDefaultLauncher()">
+      <div><div class="set-lbl">Default Home Launcher</div><div class="set-sub">Unlock hote hi seedha Core OS khulega</div></div>
+      <button class="btn-pill primary" id="btnDefLauncher">Set Default</button>
+    </div>
+    <div class="set-row" onclick="window.CoreOS.togglePref('useSystemWallpaper')">
+      <div><div class="set-lbl">Use Phone Wallpaper</div><div class="set-sub">Samsung live/static wallpaper peeche dikhega</div></div>
+      <span id="setWallVal" style="color:var(--accent);font-weight:700;">ON</span>
+    </div>
+    <div class="set-row" onclick="window.CoreOS.openSystemPanel('wallpaper')">
+      <div><div class="set-lbl">Change Wallpaper</div><div class="set-sub">System wallpaper picker kholo</div></div>
+      <span>›</span>
+    </div>
+    <div class="set-row" onclick="window.CoreOS.togglePref('showMySuite')">
+      <div><div class="set-lbl">My Custom Apps Priority Strip</div><div class="set-sub">Aapki banayi hui apps sabse upar</div></div>
+      <span id="setSuiteVal" style="color:var(--accent);font-weight:700;">ON</span>
+    </div>
+    <div class="set-row" onclick="window.CoreOS.togglePref('showSystemAppsInDrawer')">
+      <div><div class="set-lbl">Show System Apps in Drawer</div></div>
+      <span id="setSysAppsVal" style="color:var(--accent);font-weight:700;">ON</span>
+    </div>
+    <div class="set-row" onclick="window.CoreOS.unhideAllApps()">
+      <div><div class="set-lbl">Restore Hidden Apps</div></div>
+      <span id="setHiddenVal" style="color:var(--muted);font-size:12.5px;">0 hidden</span>
+    </div>
+    <div class="set-row" onclick="window.CoreOS.exportCoreBackup()">
+      <div><div class="set-lbl">Export Core Backup (.JSON)</div><div class="set-sub">Downloads/core-os-backup.json</div></div>
+      <span>⬇</span>
+    </div>
+    <div class="set-row" onclick="window.CoreOS.openErrorLogSheet()">
+      <div><div class="set-lbl">Error Log &amp; Crash Report</div></div>
+      <span>›</span>
+    </div>
+  </div>
+</div>
+
+<!-- Offline Error Log Sheet -->
+<div class="sheet-bg" id="errorLogSheet" onclick="if(event.target===this) window.CoreOS.closeSheet('errorLogSheet')">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+      <div style="font-size:20px;font-weight:700;">Core Error Log</div>
+      <button class="btn-pill" onclick="window.CoreOS.closeSheet('errorLogSheet')">Close</button>
+    </div>
+    <div id="errMeta" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Loading...</div>
+    <div style="display:flex;gap:8px;margin-bottom:12px;">
+      <button class="btn-pill primary" style="flex:1;" onclick="window.CoreOS.copyErrorReport()">Copy Report</button>
+      <button class="btn-pill danger" onclick="window.CoreOS.clearErrorLogs()">Clear</button>
+    </div>
+    <div id="errList"></div>
+  </div>
+</div>
+
+<script src="core-engine.js"></script>
+</body>
+</html>
