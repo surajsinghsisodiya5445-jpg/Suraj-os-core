@@ -38,14 +38,15 @@ jobs:
 
           npx cap sync android
 
-          # Always inject custom adaptive icon (zero default Capacitor icon)
-          if [ -d "android-overlay/res-adaptive" ]; then
-            cp -rf android-overlay/res-adaptive/* android/app/src/main/res/
-          fi
+          mkdir -p android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/drawable
+          cp -f android-overlay/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          cp -f android-overlay/ic_launcher_round.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          cp -f android-overlay/ic_launcher_background.xml android/app/src/main/res/drawable/ic_launcher_background.xml
+          cp -f android-overlay/ic_launcher_foreground.xml android/app/src/main/res/drawable/ic_launcher_foreground.xml
+          cp -f android-overlay/ic_launcher_monochrome.xml android/app/src/main/res/drawable/ic_launcher_monochrome.xml
 
-          # Optional: if icon.png is in repo root, override legacy densities + splash too
           if [ -f "icon.png" ]; then
-            mkdir -p android/app/src/main/res/drawable android/app/src/main/res/mipmap-xxxhdpi
+            mkdir -p android/app/src/main/res/mipmap-xxxhdpi
             cp -f icon.png android/app/src/main/res/drawable/splash.png
             cp -f icon.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
             cp -f icon.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
@@ -62,4 +63,3 @@ jobs:
         with:
           name: Core-OS-v3-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
-
