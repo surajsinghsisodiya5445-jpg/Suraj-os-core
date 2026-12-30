@@ -1,152 +1,159 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-dn="night" data-mode="glass_3d">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Core OS</title>
-<link rel="stylesheet" href="theme-skin.css">
+<link rel="stylesheet" href="core-skin.css">
 </head>
-<body class="mode-wallpaper">
+<body>
 
-<div class="wallpaper-scrim"></div>
+<div class="aurora-bg"></div>
 <div class="toast" id="toast"></div>
 
-<div class="core-shell">
-  <!-- Top Core Pulse Strip -->
-  <header class="pulse-bar">
-    <div class="clock-block" onclick="window.CoreOS.openDrawer(true)" title="Tap to Search Apps">
-      <div class="clock-time" id="clockTime">12:00</div>
-      <div class="clock-date" id="clockDate">Core OS • Ready</div>
+<div class="os-shell">
+  <!-- LIVE PULSE ISLAND -->
+  <div class="island-wrap">
+    <div class="island" onclick="window.CoreOS.goPage(2)">
+      <div class="isl-dot"></div>
+      <div class="isl-clock" id="islClock">00:00</div>
+      <div class="isl-mid" id="islMid">Core OS v3.0 • Fluid Engine</div>
+      <div class="isl-bat" id="islBat">100%</div>
     </div>
-    <div class="pulse-chips">
-      <button class="chip-btn" id="chipNet" onclick="window.CoreOS.openSystemPanel('wifi')">5G</button>
-      <button class="chip-btn" id="chipBattery" onclick="window.CoreOS.openSystemPanel('settings')">--%</button>
-      <button class="chip-btn chip-icon" id="btnTorch" onclick="window.CoreOS.toggleTorch()" title="Torch">✦</button>
-      <button class="chip-btn chip-icon" onclick="window.CoreOS.openSettingsSheet()" title="Core Settings">⚙</button>
-    </div>
-  </header>
+  </div>
 
-  <!-- Home Screen Stage -->
-  <main class="home-stage" id="homeStage">
-    <!-- Auto-Detected Custom Apps Suite (Phone, NEW STAR WAVES, Cinema, Vault) -->
-    <section id="suiteSection" style="display:none;">
-      <div class="sec-hdr">
-        <span class="sec-title">My Custom Apps</span>
-        <button class="sec-action" onclick="window.CoreOS.openDrawer(true)">Search</button>
+  <!-- 3-PAGE HORIZONTAL SWIPE STAGE -->
+  <div class="pager" id="pager">
+
+    <!-- PAGE 1: HOME, WIDGETS & PINNED APPS -->
+    <section class="page">
+      <div class="glass-card">
+        <div class="hero-time" id="heroClock">00:00</div>
+        <div class="hero-date" id="heroDate">Core OS</div>
       </div>
-      <div class="suite-card">
-        <div class="suite-row" id="suiteRow"></div>
+
+      <div class="widget-grid">
+        <div class="glass-card w-card" onclick="window.CoreOS.toggleFocus()" oncontextmenu="event.preventDefault();window.CoreOS.resetFocus()">
+          <div class="w-lbl">Focus Timer</div>
+          <div class="w-val" id="focusVal">25:00</div>
+          <div class="w-sub">Tap Start • Hold Reset</div>
+        </div>
+        <div class="glass-card w-card" onclick="window.CoreOS.toggle('zenMode')">
+          <div class="w-lbl">Zen Mode</div>
+          <div class="w-val">Focus</div>
+          <div class="w-sub">Tap to Declutter UI</div>
+        </div>
+      </div>
+
+      <div class="sec-lbl"><span>Pinned & Custom Apps</span><span style="font-size:10px;opacity:0.7;">Hold to Pin/Unpin</span></div>
+      <div class="app-grid" id="homeAppsGrid"></div>
+
+      <div class="glass-card app-sub-sec">
+        <div class="sec-lbl" style="margin-top:0;">Quick Scratchpad</div>
+        <textarea class="note-box" id="quickNote" placeholder="Jot down quick rates, tasks, or ideas..." oninput="window.CoreOS.saveNote(this.value)"></textarea>
       </div>
     </section>
 
-    <!-- Pinned Apps Grid -->
-    <section>
-      <div class="sec-hdr">
-        <span class="sec-title">Home</span>
-        <button class="sec-action" onclick="window.CoreOS.openDrawer(false)">All Apps ›</button>
+    <!-- PAGE 2: ALL APPS DRAWER + LIVE CALCULATOR SEARCH -->
+    <section class="page">
+      <input type="search" class="omni-search" placeholder="Search apps or calculate (e.g. 250*18)..." oninput="window.CoreOS.onOmniSearch(this.value)">
+      <div class="calc-banner" id="calcBanner"></div>
+      <div class="sec-lbl">
+        <span id="appCountLbl">Apps</span>
+        <span style="color:var(--accent);cursor:pointer;" onclick="window.CoreOS.refreshApps()">↻ Refresh</span>
       </div>
-      <div class="app-grid" id="homeGrid"></div>
+      <div class="app-grid" id="allAppsGrid"></div>
     </section>
-  </main>
 
-  <!-- Bottom Core Dock -->
-  <footer class="core-dock-wrap">
-    <nav class="core-dock" id="coreDock"></nav>
-  </footer>
-</div>
+    <!-- PAGE 3: COMMAND CENTER, INFINITE COLOR & 100 FEATURES -->
+    <section class="page">
+      <div class="glass-card">
+        <div class="sec-lbl" style="margin-top:0;">Day / Night & Bright Mode</div>
+        <div class="seg-glass">
+          <button class="seg-btn" data-dn-btn="auto" onclick="window.CoreOS.setDayNight('auto')">Auto</button>
+          <button class="seg-btn" data-dn-btn="day" onclick="window.CoreOS.setDayNight('day')">Day Bright</button>
+          <button class="seg-btn" data-dn-btn="night" onclick="window.CoreOS.setDayNight('night')">Night OLED</button>
+        </div>
 
-<!-- All Apps Drawer Overlay (Swipe Up / Drag Handle Down) -->
-<div class="drawer-overlay" id="drawerOverlay">
-  <div class="handle"></div>
-  <div class="drawer-search-row">
-    <div class="search-box">
-      <span style="opacity:0.65;">⌕</span>
-      <input type="search" id="drawerSearch" placeholder="Search apps (e.g. wa, nsw, phone)..." oninput="window.CoreOS.scheduleDrawerSearch()">
-    </div>
-    <button class="btn-pill" onclick="window.CoreOS.closeDrawer()">Done</button>
+        <div class="sec-lbl">7 Glass & Material Modes</div>
+        <div class="seg-glass">
+          <button class="seg-btn" data-mode-btn="glass_3d" onclick="window.CoreOS.setMode('glass_3d')">3D Glass</button>
+          <button class="seg-btn" data-mode-btn="frosted" onclick="window.CoreOS.setMode('frosted')">Frosted</button>
+          <button class="seg-btn" data-mode-btn="clear_ios" onclick="window.CoreOS.setMode('clear_ios')">Clear</button>
+          <button class="seg-btn" data-mode-btn="aurora" onclick="window.CoreOS.setMode('aurora')">Aurora</button>
+        </div>
+        <div class="seg-glass">
+          <button class="seg-btn" data-mode-btn="obsidian" onclick="window.CoreOS.setMode('obsidian')">Obsidian</button>
+          <button class="seg-btn" data-mode-btn="neu" onclick="window.CoreOS.setMode('neu')">Neumorph</button>
+          <button class="seg-btn" data-mode-btn="ceramic" onclick="window.CoreOS.setMode('ceramic')">Ceramic</button>
+        </div>
+
+        <div class="sec-lbl">Infinite Color Wheel (360° Live Hue)</div>
+        <input type="range" min="0" max="360" value="212" class="hue-slider" id="hueSlider" oninput="window.CoreOS.setHue(this.value)">
+
+        <div class="sec-lbl">Icon Shape Morph (Squircle → Circle)</div>
+        <input type="range" min="8" max="28" value="18" style="width:100%;margin-bottom:8px;" id="radSlider" oninput="window.CoreOS.setRadius(this.value)">
+      </div>
+
+      <div class="glass-card">
+        <div class="sec-lbl" style="margin-top:0;">Main-Character Tactile Controls</div>
+        <div class="set-row" onclick="window.CoreOS.toggle('haptics')">
+          <div><div class="set-t">Hardware Haptic Engine</div><div class="set-s">Tactile vibration on every tap</div></div>
+          <div class="glass-switch" data-toggle="haptics"></div>
+        </div>
+        <div class="set-row" onclick="window.CoreOS.toggle('showSeconds')">
+          <div><div class="set-t">Live Seconds Clock</div><div class="set-s">Precision ticking hero clock</div></div>
+          <div class="glass-switch" data-toggle="showSeconds"></div>
+        </div>
+        <div class="set-row" onclick="window.CoreOS.toggle('zenMode')">
+          <div><div class="set-t">Zen Distraction-Free Mode</div><div class="set-s">Blur widgets & focus on essentials</div></div>
+          <div class="glass-switch" data-toggle="zenMode"></div>
+        </div>
+        <div class="set-row" onclick="window.CoreOS.toggle('noBlur')">
+          <div><div class="set-t">Battery Saver (Flat Mode)</div><div class="set-s">Disable backdrop blur</div></div>
+          <div class="glass-switch" data-toggle="noBlur"></div>
+        </div>
+        <div class="set-row" onclick="window.CoreOS.toggle('reducedMotion')">
+          <div><div class="set-t">Reduced Motion</div><div class="set-s">Instant zero-delay transitions</div></div>
+          <div class="glass-switch" data-toggle="reducedMotion"></div>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="sec-lbl" style="margin-top:0;">Quick System Bridges</div>
+        <div class="seg-glass">
+          <button class="seg-btn active" onclick="window.CoreOS.openSys('home')">Set Default</button>
+          <button class="seg-btn active" onclick="window.CoreOS.openSys('wifi')">Wi-Fi</button>
+          <button class="seg-btn active" onclick="window.CoreOS.openSys('bt')">Bluetooth</button>
+          <button class="seg-btn active" onclick="window.CoreOS.exportBackup()">Backup</button>
+        </div>
+        <div id="sysDeviceLbl" style="font-size:11px;color:var(--muted);text-align:center;">Core OS v3.0 • Ready</div>
+      </div>
+
+      <div class="glass-card">
+        <div class="sec-lbl" style="margin-top:0;">100 Active Working Features</div>
+        <div id="feat100List" style="max-height:260px;overflow-y:auto;"></div>
+      </div>
+    </section>
+
   </div>
-  <div class="sec-hdr" style="padding-top:0;">
-    <span class="sec-title" id="drawerCount">Apps</span>
-    <button class="sec-action" onclick="window.CoreOS.refreshAppsFromDevice(false)">↻ Refresh</button>
-  </div>
-  <div class="drawer-scroll" id="drawerScroll">
-    <div id="drawerList"></div>
-  </div>
-</div>
 
-<!-- App Quick Actions Sheet (Long-Press Any App) -->
-<div class="sheet-bg" id="appActionSheet" onclick="if(event.target===this) window.CoreOS.closeSheet('appActionSheet')">
-  <div class="sheet">
-    <div class="handle"></div>
-    <div style="font-size:19px;font-weight:700;" id="actAppTitle">App</div>
-    <div style="font-size:11.5px;color:var(--muted);margin-bottom:10px;" id="actAppPkg"></div>
-    <div class="set-row" onclick="window.CoreOS.runAppAction('pin')"><div class="set-lbl" id="actPinLbl">Pin to Home</div><span>›</span></div>
-    <div class="set-row" onclick="window.CoreOS.runAppAction('dock')"><div class="set-lbl" id="actDockLbl">Add to Bottom Dock</div><span>›</span></div>
-    <div class="set-row" onclick="window.CoreOS.runAppAction('suite')"><div class="set-lbl" id="actSuiteLbl">Add to My Apps Strip</div><span>›</span></div>
-    <div class="set-row" onclick="window.CoreOS.runAppAction('info')"><div class="set-lbl">App Info &amp; Permissions</div><span>›</span></div>
-    <div class="set-row" onclick="window.CoreOS.runAppAction('hide')"><div class="set-lbl">Hide App</div><span>›</span></div>
-    <div class="set-row" onclick="window.CoreOS.runAppAction('uninstall')" style="color:var(--red);"><div class="set-lbl">Uninstall App</div><span>›</span></div>
-  </div>
-</div>
-
-<!-- Core OS Settings Sheet -->
-<div class="sheet-bg" id="settingsSheet" onclick="if(event.target===this) window.CoreOS.closeSheet('settingsSheet')">
-  <div class="sheet">
-    <div class="handle"></div>
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-      <div style="font-size:20px;font-weight:700;">Core OS Settings</div>
-      <button class="btn-pill" onclick="window.CoreOS.closeSheet('settingsSheet')">Close</button>
-    </div>
-
-    <div class="set-row" onclick="window.CoreOS.requestDefaultLauncher()">
-      <div><div class="set-lbl">Default Home Launcher</div><div class="set-sub">Unlock hote hi seedha Core OS khulega</div></div>
-      <button class="btn-pill primary" id="btnDefLauncher">Set Default</button>
-    </div>
-    <div class="set-row" onclick="window.CoreOS.togglePref('useSystemWallpaper')">
-      <div><div class="set-lbl">Use Phone Wallpaper</div><div class="set-sub">Samsung live/static wallpaper peeche dikhega</div></div>
-      <span id="setWallVal" style="color:var(--accent);font-weight:700;">ON</span>
-    </div>
-    <div class="set-row" onclick="window.CoreOS.openSystemPanel('wallpaper')">
-      <div><div class="set-lbl">Change Wallpaper</div><div class="set-sub">System wallpaper picker kholo</div></div>
-      <span>›</span>
-    </div>
-    <div class="set-row" onclick="window.CoreOS.togglePref('showMySuite')">
-      <div><div class="set-lbl">My Custom Apps Priority Strip</div><div class="set-sub">Aapki banayi hui apps sabse upar</div></div>
-      <span id="setSuiteVal" style="color:var(--accent);font-weight:700;">ON</span>
-    </div>
-    <div class="set-row" onclick="window.CoreOS.togglePref('showSystemAppsInDrawer')">
-      <div><div class="set-lbl">Show System Apps in Drawer</div></div>
-      <span id="setSysAppsVal" style="color:var(--accent);font-weight:700;">ON</span>
-    </div>
-    <div class="set-row" onclick="window.CoreOS.unhideAllApps()">
-      <div><div class="set-lbl">Restore Hidden Apps</div></div>
-      <span id="setHiddenVal" style="color:var(--muted);font-size:12.5px;">0 hidden</span>
-    </div>
-    <div class="set-row" onclick="window.CoreOS.exportCoreBackup()">
-      <div><div class="set-lbl">Export Core Backup (.JSON)</div><div class="set-sub">Downloads/core-os-backup.json</div></div>
-      <span>⬇</span>
-    </div>
-    <div class="set-row" onclick="window.CoreOS.openErrorLogSheet()">
-      <div><div class="set-lbl">Error Log &amp; Crash Report</div></div>
-      <span>›</span>
-    </div>
-  </div>
-</div>
-
-<!-- Offline Error Log Sheet -->
-<div class="sheet-bg" id="errorLogSheet" onclick="if(event.target===this) window.CoreOS.closeSheet('errorLogSheet')">
-  <div class="sheet">
-    <div class="handle"></div>
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-      <div style="font-size:20px;font-weight:700;">Core Error Log</div>
-      <button class="btn-pill" onclick="window.CoreOS.closeSheet('errorLogSheet')">Close</button>
-    </div>
-    <div id="errMeta" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Loading...</div>
-    <div style="display:flex;gap:8px;margin-bottom:12px;">
-      <button class="btn-pill primary" style="flex:1;" onclick="window.CoreOS.copyErrorReport()">Copy Report</button>
-      <button class="btn-pill danger" onclick="window.CoreOS.clearErrorLogs()">Clear</button>
-    </div>
-    <div id="errList"></div>
+  <!-- FLOATING LIQUID GLASS DOCK -->
+  <div class="dock-wrap">
+    <nav class="dock">
+      <button class="dock-btn active" onclick="window.CoreOS.goPage(0)">
+        <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="dock-btn" onclick="window.CoreOS.goPage(1)">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+        <span>Apps</span>
+      </button>
+      <button class="dock-btn" onclick="window.CoreOS.goPage(2)">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+        <span>Studio</span>
+      </button>
+    </nav>
   </div>
 </div>
 
