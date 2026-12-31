@@ -1,8 +1,8 @@
 {
   "name": "suraj-core-os",
-  "version": "3.0.0",
+  "version": "5.0.0",
   "private": true,
-  "description": "Core OS v3.0 \u2014 Fluid Liquid-Glass Android Launcher with 100 Real Working Features",
+  "description": "Core OS v5.0 \u2014 Fourth-Way OS Launcher (iOS Liquid Glass + ColorOS Flux Fluidity + One UI Power + Lumia Metro Live Tiles)",
   "dependencies": {
     "@capacitor/core": "^6.1.2"
   },

@@ -3,7 +3,7 @@
   "appName": "Core OS",
   "webDir": "www",
   "android": {
-    "backgroundColor": "#070B14",
+    "backgroundColor": "#F4F6FA",
     "allowMixedContent": true
   }
 }
