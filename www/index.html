@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-dn="night" data-mode="glass_3d">
+<html lang="en" data-dn="day" data-mode="liquid">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -7,154 +7,224 @@
 <link rel="stylesheet" href="core-skin.css">
 </head>
 <body>
-
-<div class="aurora-bg"></div>
+<div class="os-wallpaper" id="osWallpaper"></div>
 <div class="toast" id="toast"></div>
 
-<div class="os-shell">
-  <!-- LIVE PULSE ISLAND -->
-  <div class="island-wrap">
-    <div class="island" onclick="window.CoreOS.goPage(2)">
-      <div class="isl-dot"></div>
-      <div class="isl-clock" id="islClock">00:00</div>
-      <div class="isl-mid" id="islMid">Core OS v3.0 • Fluid Engine</div>
-      <div class="isl-bat" id="islBat">100%</div>
+<!-- SWIPE-DOWN LIQUID GLASS CONTROL SHADE -->
+<div class="shade" id="controlShade">
+  <div class="sec-lbl" style="margin-top:0;">
+    <span>Control Center</span>
+    <span style="color:var(--accent);cursor:pointer;" onclick="window.CoreOS.toggleShade(false)">Close</span>
+  </div>
+
+  <div class="shade-grid">
+    <div class="q-pill" id="btnTorch" onclick="window.CoreOS.toggleTorch()"><div style="font-size:18px;">🔦</div><div class="q-pill-t">Torch</div></div>
+    <div class="q-pill" onclick="window.CoreOS.openSys('wifi')"><div style="font-size:18px;">📶</div><div class="q-pill-t">Wi-Fi</div></div>
+    <div class="q-pill" onclick="window.CoreOS.openSys('bt')"><div style="font-size:18px;">ᛒ</div><div class="q-pill-t">Bluetooth</div></div>
+    <div class="q-pill" onclick="window.CoreOS.openSys('sound')"><div style="font-size:18px;">🔊</div><div class="q-pill-t">Sound</div></div>
+    <div class="q-pill" onclick="window.CoreOS.openSys('display')"><div style="font-size:18px;">☀</div><div class="q-pill-t">Display</div></div>
+    <div class="q-pill" id="btnFocusShade" onclick="window.CoreOS.toggle('focusMode')"><div style="font-size:18px;">◎</div><div class="q-pill-t">Focus</div></div>
+  </div>
+
+  <div class="glass-card">
+    <div class="sec-lbl" style="margin-top:0;">Live Hardware Telemetry</div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;">
+      <span>Battery & Temp</span><span id="shBat">—</span>
     </div>
+    <div class="bar-track"><div class="bar-fill" id="shBatBar" style="width:80%;"></div></div>
+
+    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-top:12px;">
+      <span>RAM Usage</span><span id="shRam">—</span>
+    </div>
+    <div class="bar-track"><div class="bar-fill" id="shRamBar" style="width:50%;"></div></div>
+
+    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-top:12px;">
+      <span>Internal Storage</span><span id="shSto">—</span>
+    </div>
+    <div class="bar-track"><div class="bar-fill" id="shStoBar" style="width:45%;"></div></div>
+    <div id="shDev" style="font-size:11px;color:var(--muted);margin-top:10px;text-align:center;">Core OS v5.0</div>
   </div>
 
-  <!-- 3-PAGE HORIZONTAL SWIPE STAGE -->
-  <div class="pager" id="pager">
-
-    <!-- PAGE 1: HOME, WIDGETS & PINNED APPS -->
-    <section class="page">
-      <div class="glass-card">
-        <div class="hero-time" id="heroClock">00:00</div>
-        <div class="hero-date" id="heroDate">Core OS</div>
-      </div>
-
-      <div class="widget-grid">
-        <div class="glass-card w-card" onclick="window.CoreOS.toggleFocus()" oncontextmenu="event.preventDefault();window.CoreOS.resetFocus()">
-          <div class="w-lbl">Focus Timer</div>
-          <div class="w-val" id="focusVal">25:00</div>
-          <div class="w-sub">Tap Start • Hold Reset</div>
-        </div>
-        <div class="glass-card w-card" onclick="window.CoreOS.toggle('zenMode')">
-          <div class="w-lbl">Zen Mode</div>
-          <div class="w-val">Focus</div>
-          <div class="w-sub">Tap to Declutter UI</div>
-        </div>
-      </div>
-
-      <div class="sec-lbl"><span>Pinned & Custom Apps</span><span style="font-size:10px;opacity:0.7;">Hold to Pin/Unpin</span></div>
-      <div class="app-grid" id="homeAppsGrid"></div>
-
-      <div class="glass-card app-sub-sec">
-        <div class="sec-lbl" style="margin-top:0;">Quick Scratchpad</div>
-        <textarea class="note-box" id="quickNote" placeholder="Jot down quick rates, tasks, or ideas..." oninput="window.CoreOS.saveNote(this.value)"></textarea>
-      </div>
-    </section>
-
-    <!-- PAGE 2: ALL APPS DRAWER + LIVE CALCULATOR SEARCH -->
-    <section class="page">
-      <input type="search" class="omni-search" placeholder="Search apps or calculate (e.g. 250*18)..." oninput="window.CoreOS.onOmniSearch(this.value)">
-      <div class="calc-banner" id="calcBanner"></div>
-      <div class="sec-lbl">
-        <span id="appCountLbl">Apps</span>
-        <span style="color:var(--accent);cursor:pointer;" onclick="window.CoreOS.refreshApps()">↻ Refresh</span>
-      </div>
-      <div class="app-grid" id="allAppsGrid"></div>
-    </section>
-
-    <!-- PAGE 3: COMMAND CENTER, INFINITE COLOR & 100 FEATURES -->
-    <section class="page">
-      <div class="glass-card">
-        <div class="sec-lbl" style="margin-top:0;">Day / Night & Bright Mode</div>
-        <div class="seg-glass">
-          <button class="seg-btn" data-dn-btn="auto" onclick="window.CoreOS.setDayNight('auto')">Auto</button>
-          <button class="seg-btn" data-dn-btn="day" onclick="window.CoreOS.setDayNight('day')">Day Bright</button>
-          <button class="seg-btn" data-dn-btn="night" onclick="window.CoreOS.setDayNight('night')">Night OLED</button>
-        </div>
-
-        <div class="sec-lbl">7 Glass & Material Modes</div>
-        <div class="seg-glass">
-          <button class="seg-btn" data-mode-btn="glass_3d" onclick="window.CoreOS.setMode('glass_3d')">3D Glass</button>
-          <button class="seg-btn" data-mode-btn="frosted" onclick="window.CoreOS.setMode('frosted')">Frosted</button>
-          <button class="seg-btn" data-mode-btn="clear_ios" onclick="window.CoreOS.setMode('clear_ios')">Clear</button>
-          <button class="seg-btn" data-mode-btn="aurora" onclick="window.CoreOS.setMode('aurora')">Aurora</button>
-        </div>
-        <div class="seg-glass">
-          <button class="seg-btn" data-mode-btn="obsidian" onclick="window.CoreOS.setMode('obsidian')">Obsidian</button>
-          <button class="seg-btn" data-mode-btn="neu" onclick="window.CoreOS.setMode('neu')">Neumorph</button>
-          <button class="seg-btn" data-mode-btn="ceramic" onclick="window.CoreOS.setMode('ceramic')">Ceramic</button>
-        </div>
-
-        <div class="sec-lbl">Infinite Color Wheel (360° Live Hue)</div>
-        <input type="range" min="0" max="360" value="212" class="hue-slider" id="hueSlider" oninput="window.CoreOS.setHue(this.value)">
-
-        <div class="sec-lbl">Icon Shape Morph (Squircle → Circle)</div>
-        <input type="range" min="8" max="28" value="18" style="width:100%;margin-bottom:8px;" id="radSlider" oninput="window.CoreOS.setRadius(this.value)">
-      </div>
-
-      <div class="glass-card">
-        <div class="sec-lbl" style="margin-top:0;">Main-Character Tactile Controls</div>
-        <div class="set-row" onclick="window.CoreOS.toggle('haptics')">
-          <div><div class="set-t">Hardware Haptic Engine</div><div class="set-s">Tactile vibration on every tap</div></div>
-          <div class="glass-switch" data-toggle="haptics"></div>
-        </div>
-        <div class="set-row" onclick="window.CoreOS.toggle('showSeconds')">
-          <div><div class="set-t">Live Seconds Clock</div><div class="set-s">Precision ticking hero clock</div></div>
-          <div class="glass-switch" data-toggle="showSeconds"></div>
-        </div>
-        <div class="set-row" onclick="window.CoreOS.toggle('zenMode')">
-          <div><div class="set-t">Zen Distraction-Free Mode</div><div class="set-s">Blur widgets & focus on essentials</div></div>
-          <div class="glass-switch" data-toggle="zenMode"></div>
-        </div>
-        <div class="set-row" onclick="window.CoreOS.toggle('noBlur')">
-          <div><div class="set-t">Battery Saver (Flat Mode)</div><div class="set-s">Disable backdrop blur</div></div>
-          <div class="glass-switch" data-toggle="noBlur"></div>
-        </div>
-        <div class="set-row" onclick="window.CoreOS.toggle('reducedMotion')">
-          <div><div class="set-t">Reduced Motion</div><div class="set-s">Instant zero-delay transitions</div></div>
-          <div class="glass-switch" data-toggle="reducedMotion"></div>
-        </div>
-      </div>
-
-      <div class="glass-card">
-        <div class="sec-lbl" style="margin-top:0;">Quick System Bridges</div>
-        <div class="seg-glass">
-          <button class="seg-btn active" onclick="window.CoreOS.openSys('home')">Set Default</button>
-          <button class="seg-btn active" onclick="window.CoreOS.openSys('wifi')">Wi-Fi</button>
-          <button class="seg-btn active" onclick="window.CoreOS.openSys('bt')">Bluetooth</button>
-          <button class="seg-btn active" onclick="window.CoreOS.exportBackup()">Backup</button>
-        </div>
-        <div id="sysDeviceLbl" style="font-size:11px;color:var(--muted);text-align:center;">Core OS v3.0 • Ready</div>
-      </div>
-
-      <div class="glass-card">
-        <div class="sec-lbl" style="margin-top:0;">100 Active Working Features</div>
-        <div id="feat100List" style="max-height:260px;overflow-y:auto;"></div>
-      </div>
-    </section>
-
+  <div class="seg-glass">
+    <button class="seg-btn active" onclick="window.CoreOS.openSys('home')">Default Home</button>
+    <button class="seg-btn active" onclick="window.CoreOS.goPage(0);window.CoreOS.toggleShade(false)">OS Studio</button>
+    <button class="seg-btn active" onclick="window.CoreOS.toggleShade(false)">Done</button>
   </div>
+</div>
 
-  <!-- FLOATING LIQUID GLASS DOCK -->
-  <div class="dock-wrap">
-    <nav class="dock">
-      <button class="dock-btn active" onclick="window.CoreOS.goPage(0)">
-        <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
-        <span>Home</span>
-      </button>
-      <button class="dock-btn" onclick="window.CoreOS.goPage(1)">
-        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
-        <span>Apps</span>
-      </button>
-      <button class="dock-btn" onclick="window.CoreOS.goPage(2)">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
-        <span>Studio</span>
-      </button>
-    </nav>
-  </div>
+<!-- LUMIA A–Z ALPHABET JUMP OVERLAY -->
+<div class="alpha-overlay" id="alphaOverlay" onclick="window.CoreOS.closeAlpha()">
+  <div class="sec-lbl" style="margin-bottom:14px;"><span>Jump to Letter</span><span>Tap to close</span></div>
+  <div class="alpha-grid" id="alphaGrid"></div>
+</div>
+
+<!-- 3-PAGE ZERO-BAR HORIZONTAL OS STAGE (Starts on Center = Page 1: HOME) -->
+<div class="pager" id="pager">
+
+  <!-- PAGE 0 (SWIPE RIGHT FROM HOME): OS COMMAND HUB, STUDIO & REAL UTILITIES -->
+  <section class="page">
+    <div class="glass-card">
+      <div class="sec-lbl" style="margin-top:0;">Appearance & 7 Materials</div>
+      <div class="seg-glass">
+        <button class="seg-btn" data-dn-btn="auto" onclick="window.CoreOS.setDayNight('auto')">Auto</button>
+        <button class="seg-btn" data-dn-btn="day" onclick="window.CoreOS.setDayNight('day')">Day</button>
+        <button class="seg-btn" data-dn-btn="night" onclick="window.CoreOS.setDayNight('night')">Night</button>
+      </div>
+      <div class="seg-glass">
+        <button class="seg-btn" data-mode-btn="liquid" onclick="window.CoreOS.setMode('liquid')">Liquid</button>
+        <button class="seg-btn" data-mode-btn="metro" onclick="window.CoreOS.setMode('metro')">Lumia</button>
+        <button class="seg-btn" data-mode-btn="clear" onclick="window.CoreOS.setMode('clear')">Clear</button>
+        <button class="seg-btn" data-mode-btn="aurora" onclick="window.CoreOS.setMode('aurora')">Aurora</button>
+      </div>
+      <div class="seg-glass">
+        <button class="seg-btn" data-mode-btn="obsidian" onclick="window.CoreOS.setMode('obsidian')">OLED</button>
+        <button class="seg-btn" data-mode-btn="ceramic" onclick="window.CoreOS.setMode('ceramic')">Ceramic</button>
+        <button class="seg-btn" data-mode-btn="neu" onclick="window.CoreOS.setMode('neu')">Neu</button>
+      </div>
+
+      <div class="sec-lbl">Infinite Color Wheel</div>
+      <input type="range" min="0" max="360" value="218" class="hue-slider" id="hueSlider" oninput="window.CoreOS.setHue(this.value)">
+
+      <div class="sec-lbl">Custom Gallery Wallpaper</div>
+      <div class="seg-glass" style="margin-bottom:4px;">
+        <label class="seg-btn active" style="text-align:center;">
+          Pick Photo
+          <input type="file" accept="image/*" style="display:none;" onchange="window.CoreOS.pickWallpaper(this)">
+        </label>
+        <button class="seg-btn" onclick="window.CoreOS.clearWallpaper()">Reset Aurora</button>
+      </div>
+    </div>
+
+    <div class="glass-card">
+      <div class="sec-lbl" style="margin-top:0;">Quick Business & GST Calc</div>
+      <div class="c-screen" id="calcScreen">0</div>
+      <div class="calc-pad">
+        <button class="c-btn op" onclick="window.CoreOS.cAct('C')">C</button>
+        <button class="c-btn op" onclick="window.CoreOS.cAct('+5%')">+5%</button>
+        <button class="c-btn op" onclick="window.CoreOS.cAct('+18%')">+18%</button>
+        <button class="c-btn op" onclick="window.CoreOS.cAct('/')">÷</button>
+        <button class="c-btn" onclick="window.CoreOS.cAct('7')">7</button>
+        <button class="c-btn" onclick="window.CoreOS.cAct('8')">8</button>
+        <button class="c-btn" onclick="window.CoreOS.cAct('9')">9</button>
+        <button class="c-btn op" onclick="window.CoreOS.cAct('*')">×</button>
+        <button class="c-btn" onclick="window.CoreOS.cAct('4')">4</button>
+        <button class="c-btn" onclick="window.CoreOS.cAct('5')">5</button>
+        <button class="c-btn" onclick="window.CoreOS.cAct('6')">6</button>
+        <button class="c-btn op" onclick="window.CoreOS.cAct('-')">−</button>
+        <button class="c-btn" onclick="window.CoreOS.cAct('1')">1</button>
+        <button class="c-btn" onclick="window.CoreOS.cAct('2')">2</button>
+        <button class="c-btn" onclick="window.CoreOS.cAct('3')">3</button>
+        <button class="c-btn op" onclick="window.CoreOS.cAct('+')">+</button>
+        <button class="c-btn" onclick="window.CoreOS.cAct('0')">0</button>
+        <button class="c-btn" onclick="window.CoreOS.cAct('00')">00</button>
+        <button class="c-btn" onclick="window.CoreOS.cAct('.')">.</button>
+        <button class="c-btn eq" onclick="window.CoreOS.cAct('=')">=</button>
+      </div>
+    </div>
+
+    <div class="glass-card">
+      <div class="sec-lbl" style="margin-top:0;">System Controls</div>
+      <div class="set-row" onclick="window.CoreOS.toggle('focusMode')">
+        <div><div class="set-t">Focus Mode</div><div class="set-s">Minimalist quiet state</div></div>
+        <div class="glass-switch" data-toggle="focusMode"></div>
+      </div>
+      <div class="set-row" onclick="window.CoreOS.toggle('liveFlip')">
+        <div><div class="set-t">Lumia Live Tile Flip</div><div class="set-s">Auto-rotate live telemetry</div></div>
+        <div class="glass-switch" data-toggle="liveFlip"></div>
+      </div>
+      <div class="set-row" onclick="window.CoreOS.toggle('haptics')">
+        <div><div class="set-t">Hardware Haptics</div><div class="set-s">Native tactile feedback</div></div>
+        <div class="glass-switch" data-toggle="haptics"></div>
+      </div>
+      <div class="set-row" onclick="window.CoreOS.toggle('showSeconds')">
+        <div><div class="set-t">Clock Seconds</div><div class="set-s">Live precision seconds</div></div>
+        <div class="glass-switch" data-toggle="showSeconds"></div>
+      </div>
+      <div class="set-row" onclick="window.CoreOS.toggle('noBlur')">
+        <div><div class="set-t">Battery Flat Mode</div><div class="set-s">Disable glass blur</div></div>
+        <div class="glass-switch" data-toggle="noBlur"></div>
+      </div>
+    </div>
+
+    <div class="glass-card">
+      <div class="seg-glass" style="margin-bottom:0;">
+        <button class="seg-btn active" onclick="window.CoreOS.openSys('home')">Default Home</button>
+        <button class="seg-btn active" onclick="window.CoreOS.exportBackup()">Copy Backup</button>
+        <button class="seg-btn active" onclick="window.CoreOS.resetAll()">Reset OS</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 1 (CENTER): ONE UNIFIED CLEAN MINIMALIST HOME SCREEN -->
+  <section class="page home-page" id="homePage">
+    <div>
+      <!-- Single Crisp Hero Clock + Live Status -->
+      <div class="hero-block" onclick="window.CoreOS.toggleShade(true)">
+        <div class="hero-clock" id="heroClock">08:22</div>
+        <div class="hero-meta">
+          <div class="hero-day" id="heroDay">Thu, 31 Dec</div>
+          <div class="hero-stat" id="heroStat">Battery —</div>
+        </div>
+      </div>
+
+      <!-- LUMIA × COLOROS FLUX LIVE GLASS TILES (Tap to act, Hold to resize!) -->
+      <div class="flux-grid" id="fluxGrid">
+        <div class="live-tile span-2x1 accent-tile" id="tileSystem" onclick="window.CoreOS.toggleShade(true)" oncontextmenu="event.preventDefault();window.CoreOS.cycleTileSize('tileSystem')">
+          <div class="t-kicker" id="tileSysKicker">SYSTEM LIVE</div>
+          <div class="flip-face" id="tileSysBody">
+            <div class="t-big" id="tileSysVal">Ready</div>
+            <div class="t-sub" id="tileSysSub">Swipe down for Control Center</div>
+          </div>
+        </div>
+
+        <div class="live-tile span-2x1" id="tileTorch" onclick="window.CoreOS.toggleTorch()" oncontextmenu="event.preventDefault();window.CoreOS.cycleTileSize('tileTorch')">
+          <div class="t-kicker">TORCH & QUICK</div>
+          <div class="t-big" id="tileTorchVal">Off</div>
+          <div class="t-sub">Tap Torch • Hold Resize</div>
+        </div>
+
+        <div class="live-tile span-2x1" id="tileHub" onclick="window.CoreOS.goPage(0)" oncontextmenu="event.preventDefault();window.CoreOS.cycleTileSize('tileHub')">
+          <div class="t-kicker">STUDIO & CALC</div>
+          <div class="t-big" id="tileHubVal">Liquid</div>
+          <div class="t-sub">Swipe Right • Tools & Themes</div>
+        </div>
+
+        <div class="live-tile span-2x1" id="tileApps" onclick="window.CoreOS.goPage(2)" oncontextmenu="event.preventDefault();window.CoreOS.cycleTileSize('tileApps')">
+          <div class="t-kicker">LUMIA A–Z</div>
+          <div class="t-big" id="tileAppsVal">Apps</div>
+          <div class="t-sub">Swipe Left • Instant Search</div>
+        </div>
+      </div>
+
+      <!-- Pinned Home Apps right inside the single Home Screen -->
+      <div class="home-apps-wrap">
+        <div class="sec-lbl">
+          <span>Pinned</span>
+          <span style="font-size:10px;opacity:0.7;">Hold icon to edit</span>
+        </div>
+        <div class="app-grid" id="homeAppsGrid"></div>
+      </div>
+    </div>
+
+    <!-- Subtle 3-dot indicator (Zero heavy dock bar) -->
+    <div class="page-dots" aria-hidden="true">
+      <div class="p-dot" data-pdot="0"></div>
+      <div class="p-dot on" data-pdot="1"></div>
+      <div class="p-dot" data-pdot="2"></div>
+    </div>
+  </section>
+
+  <!-- PAGE 2 (SWIPE LEFT FROM HOME): LUMIA METRO A–Z ALL APPS + LIVE CALC -->
+  <section class="page">
+    <input type="search" class="omni-search" id="omniInput" placeholder="Search apps or calculate (e.g. 220*15)..." oninput="window.CoreOS.onOmniSearch(this.value)">
+    <div class="calc-banner" id="calcBanner"></div>
+    <div class="sec-lbl">
+      <span id="appCountLbl">All Apps</span>
+      <span style="color:var(--accent);cursor:pointer;" onclick="window.CoreOS.refreshApps()">Refresh</span>
+    </div>
+    <div id="metroAppsList"></div>
+  </section>
+
 </div>
 
 <script src="core-engine.js"></script>
