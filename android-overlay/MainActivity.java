@@ -1,6 +1,7 @@
 package com.suraj.oscore;
 
 import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Window;
@@ -16,10 +17,14 @@ public class MainActivity extends BridgeActivity {
 
         try {
             Window w = getWindow();
+            w.setBackgroundDrawable(new ColorDrawable(Color.parseColor("#070B14")));
             WindowCompat.setDecorFitsSystemWindows(w, false);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 w.setStatusBarColor(Color.TRANSPARENT);
                 w.setNavigationBarColor(Color.TRANSPARENT);
+            }
+            if (getBridge() != null && getBridge().getWebView() != null) {
+                getBridge().getWebView().setBackgroundColor(Color.parseColor("#070B14"));
             }
         } catch (Exception ignored) {}
 
